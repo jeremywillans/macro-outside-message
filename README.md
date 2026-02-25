@@ -6,7 +6,8 @@ Macro designed to allow sending a message to a VC System from a **Paired** Outsi
 
 Supported in both RoomOS and MTR Modes (as long as the Outside Navigator is configured in RoomOS mode)
 
-If you are using a Navigator in **Standalone** mode, please refer to the original macro from Darren Henwood [Macro-for-Outside-Nav](https://github.com/dhenwood/Macro-for-Outside-Nav)
+If you are using a Navigator in **Standalone** mode, please refer to the original macro from Darren Henwood
+[Macro-for-Outside-Nav](https://github.com/dhenwood/Macro-for-Outside-Nav)
 
 ### Screen Shots
 
