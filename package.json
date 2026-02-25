@@ -1,0 +1,29 @@
+{
+  "name": "macro-outside-message",
+  "version": "0.0.1",
+  "type": "module",
+  "description": "Macro designed to allow sending a message to a VC System from a paired Outside Navigator",
+  "main": "OutsideMessage.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jeremywillans/macro-outside-message.git"
+  },
+  "author": "Jeremy Willans",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/jeremywillans/macro-outside-message/issues"
+  },
+  "homepage": "https://github.com/jeremywillans/macro-outside-message#readme",
+  "devDependencies": {
+    "@eslint/compat": "^2.0.2",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.0.2",
+    "eslint-config-airbnb-extended": "^3.0.1"
+  },
+  "overrides": {
+    "eslint": "^10.0.2"
+  }
+}
