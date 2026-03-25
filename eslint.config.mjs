@@ -1,45 +1,57 @@
-/**
- * THIS FILE WAS AUTO-GENERATED.
- * PLEASE DO NOT EDIT IT MANUALLY.
- * ===============================
- * IF YOU COPY THIS INTO AN ESLINT CONFIG, REMOVE THIS COMMENT BLOCK.
- */
-
 import path from 'node:path';
 
 import { includeIgnoreFile } from '@eslint/compat';
 import js from '@eslint/js';
 import { defineConfig } from 'eslint/config';
-import { configs, plugins } from 'eslint-config-airbnb-extended';
 
 const gitignorePath = path.resolve('.', '.gitignore');
-
-const jsConfig = defineConfig([
-  // ESLint recommended config
-  {
-    name: 'js/config',
-    ...js.configs.recommended,
-  },
-  // Stylistic plugin
-  plugins.stylistic,
-  // Import X plugin
-  plugins.importX,
-  // Airbnb base recommended config
-  ...configs.base.recommended,
-]);
-
-const nodeConfig = defineConfig([
-  // Node plugin
-  plugins.node,
-  // Airbnb Node recommended config
-  ...configs.node.recommended,
-]);
+const macroRuntimeGlobals = {
+  _main_macro_name: 'readonly',
+  clearTimeout: 'readonly',
+  console: 'readonly',
+  globalThis: 'readonly',
+  queueMicrotask: 'readonly',
+  setInterval: 'readonly',
+  setTimeout: 'readonly',
+  clearInterval: 'readonly',
+  xapi: 'readonly',
+};
 
 export default defineConfig([
-  // Ignore files and folders listed in .gitignore
   includeIgnoreFile(gitignorePath),
-  // JavaScript config
-  ...jsConfig,
-  // Node config
-  ...nodeConfig,
+  js.configs.recommended,
+  {
+    files: ['OutsideMessage.js'],
+    languageOptions: {
+      ecmaVersion: 2020,
+      sourceType: 'module',
+      globals: macroRuntimeGlobals,
+    },
+    rules: {
+      'consistent-return': 'error',
+      'curly': ['error', 'all'],
+      'default-case-last': 'error',
+      'eqeqeq': ['error', 'always'],
+      'no-array-constructor': 'error',
+      'no-async-promise-executor': 'error',
+      'no-implicit-coercion': 'error',
+      'no-nested-ternary': 'error',
+      'no-prototype-builtins': 'error',
+      'no-shadow': 'error',
+      'no-unused-vars': ['error', {
+        argsIgnorePattern: '^_',
+      }],
+      'no-use-before-define': ['error', {
+        functions: false,
+        classes: true,
+        variables: true,
+      }],
+      'no-var': 'error',
+      'object-shorthand': ['error', 'always'],
+      'prefer-object-has-own': 'off',
+      'prefer-const': 'error',
+      'radix': 'error',
+      'require-atomic-updates': 'error',
+    },
+  },
 ]);
