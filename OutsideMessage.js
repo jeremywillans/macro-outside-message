@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 /*
 # Outside Message Macro
 # Remixed by Jeremy Willans
@@ -14,7 +13,6 @@
 #
 */
 
-// eslint-disable-next-line import-x/no-unresolved
 import xapi from 'xapi';
 
 const config = {
@@ -44,9 +42,8 @@ const messages = [
 
 // ----- EDIT BELOW THIS LINE AT OWN RISK ----- //
 
-const version = '0.0.1';
+const version = '0.0.2';
 
-// eslint-disable-next-line no-undef
 const macroName = _main_macro_name();
 
 let lastMessageSentAt = 0;
@@ -64,7 +61,9 @@ function getWidgetMessageMap() {
 function setPanelTimeout() {
   clearTimeout(panelTimeout);
   panelTimeout = setTimeout(() => {
-    if (config.logDebug) console.debug('Panel Timeout.. closing');
+    if (config.logDebug) {
+      console.debug('Panel Timeout.. closing');
+    }
     xapi.Command.UserInterface.Extensions.Panel.Close({ Target: 'RoomScheduler' });
   }, config.timeoutPanel * 1000);
 }
@@ -72,7 +71,9 @@ function setPanelTimeout() {
 // Sends a message from the outside Navigator to the inside room display.
 async function sendMessage(message) {
   try {
-    if (config.logDebug) console.debug('Sending message to Inside Display');
+    if (config.logDebug) {
+      console.debug('Sending message to Inside Display');
+    }
     await xapi.Command.UserInterface.Message.Alert.Display({
       Duration: config.alertDuration,
       Target: 'OSD',
@@ -90,18 +91,26 @@ async function sendMessage(message) {
 
 // Initializes event listeners for panel interactions.
 function setupListener() {
-  if (config.logDebug) console.debug('Setup Widget Action listener');
+  if (config.logDebug) {
+    console.debug('Setup Widget Action listener');
+  }
   const widgetMessageMap = getWidgetMessageMap();
 
   xapi.Event.UserInterface.Extensions.Widget.Action.on(async (event) => {
-    if (event.Type !== 'pressed') return;
+    if (event.Type !== 'pressed') {
+      return;
+    }
 
     const message = widgetMessageMap[event.WidgetId];
-    if (!message) return;
+    if (!message) {
+      return;
+    }
 
     const now = Date.now();
     if (now - lastMessageSentAt < config.cooldown * 1000) {
-      if (config.logDebug) console.debug('OutsideMessage: cooldown active, message ignored');
+      if (config.logDebug) {
+        console.debug('OutsideMessage: cooldown active, message ignored');
+      }
       return;
     }
 
@@ -112,15 +121,21 @@ function setupListener() {
   // Process Button Click Events
   xapi.Event.UserInterface.Extensions.Panel.Clicked.on(async (event) => {
     if (event.PanelId === config.panelId) {
-      if (config.logDebug) console.debug('Panel Opened... starting timer');
+      if (config.logDebug) {
+        console.debug('Panel Opened... starting timer');
+      }
       setPanelTimeout();
     }
   });
 
   // Process Page Closed
   xapi.Event.UserInterface.Extensions.Event.PageClosed.on(async (event) => {
-    if (event.PageId !== `${config.panelId}-message`) return;
-    if (config.logDebug) console.debug('Panel Closed... clearing timer');
+    if (event.PageId !== `${config.panelId}-message`) {
+      return;
+    }
+    if (config.logDebug) {
+      console.debug('Panel Closed... clearing timer');
+    }
     clearTimeout(panelTimeout);
   });
 }
@@ -161,7 +176,9 @@ function buildButtonsXml() {
 
 // Creates and deploys the UI panel on the RoomScheduler Navigator.
 async function createPanel() {
-  if (config.logDebug) console.debug('Creating outside panel UI');
+  if (config.logDebug) {
+    console.debug('Creating outside panel UI');
+  }
   const buttonsXml = buildButtonsXml();
   const panelXml = `
   <Extensions>
@@ -195,25 +212,10 @@ async function createPanel() {
   await xapi.Command.UserInterface.Extensions.Panel.Save({ PanelId: config.panelId }, panelXml);
 }
 
-// Validates that required Navigator hardware is connected.
-async function validateNavigator() {
-  if (config.logDebug) console.debug('Validating connected navigators');
-  const navigators = await xapi.Status.Peripherals.ConnectedDevice.get();
-  if (navigators.length === 0) {
-    throw new Error('No Navigators detected!');
-  }
-  const scheduler = navigators.filter((i) => i.Type === 'RoomScheduler');
-  if (scheduler.length === 0) {
-    throw new Error('No RoomScheduler Navigators detected!');
-  }
-  return true;
-}
-
 // Initializes the Outside Message macro.
 async function init() {
   try {
     console.info(`Outside Message Macro v${version}`);
-    await validateNavigator();
     setupListener();
     await createPanel();
   } catch (error) {
@@ -235,7 +237,9 @@ async function macroReset() {
 // Process Macro Save
 xapi.Event.Macros.Macro.Saved.on((event) => {
   if (event.Name === macroName) {
-    if (config.logDebug) console.debug('Reset Panel for Macro Reload');
+    if (config.logDebug) {
+      console.debug('Reset Panel for Macro Reload');
+    }
     macroReset();
   }
 });
@@ -243,7 +247,9 @@ xapi.Event.Macros.Macro.Saved.on((event) => {
 // Process Macro Deactivated
 xapi.Event.Macros.Macro.Deactivated.on((event) => {
   if (event.Name === macroName) {
-    if (config.logDebug) console.debug('Remove Panel for Macro Deactivation');
+    if (config.logDebug) {
+      console.debug('Remove Panel for Macro Deactivation');
+    }
     macroReset();
   }
 });
@@ -251,7 +257,9 @@ xapi.Event.Macros.Macro.Deactivated.on((event) => {
 // Process Macro Removed
 xapi.Event.Macros.Macro.Removed.on((event) => {
   if (event.Name === macroName) {
-    if (config.logDebug) console.debug('Remove Panel for Macro Deletion');
+    if (config.logDebug) {
+      console.debug('Remove Panel for Macro Deletion');
+    }
     macroReset();
   }
 });

@@ -1,6 +1,6 @@
 {
   "name": "macro-outside-message",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "type": "module",
   "description": "Macro designed to allow sending a message to a VC System from a paired Outside Navigator",
   "main": "OutsideMessage.js",
