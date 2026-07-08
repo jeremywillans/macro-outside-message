@@ -16,6 +16,9 @@ const macroRuntimeGlobals = {
   clearInterval: 'readonly',
   xapi: 'readonly',
 };
+const nodeTestGlobals = {
+  URL: 'readonly',
+};
 
 export default defineConfig([
   includeIgnoreFile(gitignorePath),
@@ -52,6 +55,14 @@ export default defineConfig([
       'prefer-const': 'error',
       'radix': 'error',
       'require-atomic-updates': 'error',
+    },
+  },
+  {
+    files: ['test/**/*.mjs'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'module',
+      globals: nodeTestGlobals,
     },
   },
 ]);

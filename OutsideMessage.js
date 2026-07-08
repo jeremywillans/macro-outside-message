@@ -17,13 +17,19 @@ import xapi from 'xapi';
 
 const config = {
   // Outside Panel Settings
-  panelName: 'Message Inside',
-  pageName: 'Send Message',
-  pageFooter: 'The corresponding message will be displayed on the screen inside the meeting room.',
+  panelName: 'Room Message',
+  pageName: 'Send Room Message',
+  pageFooter: 'Selected message appears on the room display.',
   // Inside Message Settings
   alertDuration: 10,
-  alertText: 'Message from Outside Room',
+  alertText: 'Message from Outside',
   playTone: true,
+  // Reply Settings
+  enableReplies: true,
+  replyPromptText: 'Reply to the person outside?',
+  replyAlertDuration: 10,
+  replyAlertText: 'Reply from the room',
+  replyFeedbackId: 'om-reply',
   // Parameters
   panelId: 'outsideMessage',
   widgetPrefix: 'om-',
@@ -33,28 +39,80 @@ const config = {
 };
 
 const messages = [
-  // Message Shown on Navigator ---- Message shown in Room //
-  { panel: 'Can you pop out?', message: 'Can you pop out?' },
-  { panel: 'I\'ve this room booked', message: 'I have this room booked' },
-  { panel: 'Will you be long?', message: 'Will you be long?' },
-  { panel: 'Free coffee out here!', message: 'Free coffee out here!' },
+  'Could you please step outside?',
+  'I have this room booked',
+  'How much longer do you need?',
+  'There is someone waiting outside',
+];
+
+const replies = [
+  'I will step out shortly',
+  'Give us 2 minutes',
+  'Room is occupied',
+  'Please book another room',
 ];
 
 // ----- EDIT BELOW THIS LINE AT OWN RISK ----- //
 
-const version = '0.0.2';
+const version = '0.0.3';
 
 const macroName = _main_macro_name();
+const xapiPromptOptionLimit = 5;
 
 let lastMessageSentAt = 0;
 let panelTimeout;
 
-// Creates a mapping between widget IDs and their corresponding messages.
-function getWidgetMessageMap() {
-  return messages.reduce((acc, item, index) => {
-    acc[`${config.widgetPrefix}option${index + 1}`] = item.message;
+function validateOptionCount(name, options) {
+  if (options.length > xapiPromptOptionLimit) {
+    throw new Error(`OutsideMessage: ${name} supports no more than ${xapiPromptOptionLimit} options because of the xAPI prompt dialog limit`);
+  }
+}
+
+function getOptionFromId(options, optionId) {
+  const optionIndex = Number(optionId) - 1;
+
+  if (!Number.isInteger(optionIndex) || optionIndex < 0 || optionIndex >= options.length) {
+    return null;
+  }
+
+  return options[optionIndex];
+}
+
+async function promptForReply(message) {
+  if (!config.enableReplies) {
+    return;
+  }
+
+  const replyOptions = replies.reduce((acc, reply, index) => {
+    acc[`Option.${index + 1}`] = reply;
     return acc;
   }, {});
+
+  try {
+    await xapi.Command.UserInterface.Message.Prompt.Display({
+      ...replyOptions,
+      Duration: config.replyAlertDuration,
+      Target: 'Controller',
+      FeedbackId: config.replyFeedbackId,
+      Text: config.replyPromptText,
+      Title: message,
+    });
+  } catch (error) {
+    console.error('OutsideMessage: failed to show reply prompt', error);
+  }
+}
+
+async function sendReply(reply) {
+  try {
+    await xapi.Command.UserInterface.Message.Alert.Display({
+      Duration: config.replyAlertDuration,
+      Target: 'RoomScheduler',
+      Text: config.replyAlertText,
+      Title: reply,
+    });
+  } catch (error) {
+    console.error('OutsideMessage: failed to send reply', error);
+  }
 }
 
 // Sets or resets the panel auto-close timeout.
@@ -80,6 +138,7 @@ async function sendMessage(message) {
       Text: config.alertText,
       Title: message,
     });
+    await promptForReply(message);
     await xapi.Command.UserInterface.Extensions.Panel.Close({ Target: 'RoomScheduler' });
     if (config.playTone) {
       await xapi.Command.Audio.Sound.Play({ Loop: 'Off', Sound: 'Announcement' });
@@ -90,18 +149,22 @@ async function sendMessage(message) {
 }
 
 // Initializes event listeners for panel interactions.
-function setupListener() {
+function setupListeners() {
   if (config.logDebug) {
     console.debug('Setup Widget Action listener');
   }
-  const widgetMessageMap = getWidgetMessageMap();
 
   xapi.Event.UserInterface.Extensions.Widget.Action.on(async (event) => {
     if (event.Type !== 'pressed') {
       return;
     }
 
-    const message = widgetMessageMap[event.WidgetId];
+    const optionPrefix = `${config.widgetPrefix}option`;
+    if (!event.WidgetId || !event.WidgetId.startsWith(optionPrefix)) {
+      return;
+    }
+
+    const message = getOptionFromId(messages, event.WidgetId.slice(optionPrefix.length));
     if (!message) {
       return;
     }
@@ -116,6 +179,22 @@ function setupListener() {
 
     lastMessageSentAt = now;
     await sendMessage(message);
+  });
+
+  xapi.Event.UserInterface.Message.Prompt.Response.on(async (event) => {
+    if (event.FeedbackId !== config.replyFeedbackId) {
+      return;
+    }
+
+    const reply = getOptionFromId(replies, event.OptionId);
+    if (!reply) {
+      if (config.logDebug) {
+        console.debug('OutsideMessage: unknown reply option ignored');
+      }
+      return;
+    }
+
+    await sendReply(reply);
   });
 
   // Process Button Click Events
@@ -142,36 +221,20 @@ function setupListener() {
 
 // Generates the XML markup for message button rows.
 function buildButtonsXml() {
-  let rowsXml = '';
-
-  for (let index = 0; index < messages.length; index += 2) {
-    const left = messages[index];
-    const right = messages[index + 1];
+  return messages.map((message, index) => {
     const rowName = index === 0 ? 'Send message to' : '';
 
-    rowsXml += `
+    return `
       <Row>
         <Name>${rowName}</Name>
         <Widget>
           <WidgetId>${config.widgetPrefix}option${index + 1}</WidgetId>
-          <Name>${left.panel}</Name>
+          <Name>${message}</Name>
           <Type>Button</Type>
-          <Options>size=2</Options>
+          <Options>size=4</Options>
         </Widget>
-        ${right ? `<Widget>
-          <WidgetId>${config.widgetPrefix}option${index + 2}</WidgetId>
-          <Name>${right.panel}</Name>
-          <Type>Button</Type>
-          <Options>size=2</Options>
-        </Widget>` : `<Widget>
-          <WidgetId>spacer</WidgetId>
-          <Type>Spacer</Type>
-          <Options>size=2</Options>
-        </Widget>`}
       </Row>`;
-  }
-
-  return rowsXml;
+  }).join('');
 }
 
 // Creates and deploys the UI panel on the RoomScheduler Navigator.
@@ -216,7 +279,9 @@ async function createPanel() {
 async function init() {
   try {
     console.info(`Outside Message Macro v${version}`);
-    setupListener();
+    validateOptionCount('messages', messages);
+    validateOptionCount('replies', replies);
+    setupListeners();
     await createPanel();
   } catch (error) {
     console.error(error.message ? error.message : error);

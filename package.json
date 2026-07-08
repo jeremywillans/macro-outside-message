@@ -1,12 +1,12 @@
 {
   "name": "macro-outside-message",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "type": "module",
   "description": "Macro designed to allow sending a message to a VC System from a paired Outside Navigator",
   "main": "OutsideMessage.js",
   "scripts": {
     "lint": "eslint *.js --max-warnings 0",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test"
   },
   "repository": {
     "type": "git",
@@ -21,6 +21,6 @@
   "devDependencies": {
     "@eslint/compat": "^2.0.2",
     "@eslint/js": "^10.0.1",
-    "eslint": "^10.0.2"
+    "eslint": "^10.1.0"
   }
 }
