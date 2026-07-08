@@ -34,7 +34,7 @@ const config = {
   panelId: 'outsideMessage',
   widgetPrefix: 'om-',
   cooldown: 3, // seconds
-  timeoutPanel: 15, // seconds
+  timeoutPanel: 20, // seconds
   logDebug: true,
 };
 

@@ -54,7 +54,7 @@ The macro logs detailed information to the console at the Debug level. Enable de
 | panelId | string | `outsideMessage` | Panel identifier for the UI element
 | widgetPrefix | string | `om-` | Prefix used for UI Widget identifiers
 | cooldown | number | `3` | Minimum seconds between messages to prevent spam
-| timeoutPanel | number | `15` | Duration in seconds before the outside Navigator panel auto-closes
+| timeoutPanel | number | `20` | Duration in seconds before the outside Navigator panel auto-closes
 | logDebug | boolean | `true` | Increase log output to help with troubleshooting
 
 ## Support
